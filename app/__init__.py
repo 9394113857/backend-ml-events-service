@@ -8,6 +8,7 @@ from flask import Flask, jsonify, g, request
 
 from app.config import Config
 from app.extensions import db, migrate
+from sqlalchemy import text
 from app.routes import event_bp
 
 # =====================================================
@@ -216,5 +217,27 @@ def create_app(testing: bool = False):
             "service": "ml-events-service",
             "build": get_build_info()
         }), 200
+
+
+    # =================================================
+    # READ-ONLY DATABASE READINESS
+    # =================================================
+    @app.get("/health/ready")
+    def database_readiness():
+        try:
+            with db.engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+            return jsonify({
+                "status": "ready",
+                "service": "backend-ml-events-service",
+                "checks": {"http": "ok", "database": "connected"}
+            }), 200
+        except Exception:
+            # Never expose credentials or internal database errors.
+            return jsonify({
+                "status": "not_ready",
+                "service": "backend-ml-events-service",
+                "checks": {"http": "ok", "database": "unavailable"}
+            }), 503
 
     return app
