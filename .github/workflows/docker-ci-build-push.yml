@@ -64,25 +64,7 @@ jobs:
           tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
 
       # =====================================================
-      # DOCKER SUCCESS EMAIL
       # =====================================================
-      - name: 📧 Docker Build Success Email
-        if: success()
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 587
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
-          subject: "✅ Docker Build Success | Backend ML Events Service"
-          html_body: |
-            <h2>🐳 Docker Image Built Successfully</h2>
-            <p><b>Image:</b> ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}</p>
-            <p><b>UTC:</b> ${{ env.BUILD_TIME_UTC }}</p>
-            <p><b>IST:</b> ${{ env.BUILD_TIME_IST }}</p>
-          to: ${{ secrets.MAIL_TO }}
-          cc: ${{ secrets.MAIL_CC }}
-          from: ${{ secrets.MAIL_USERNAME }}
 
       # =====================================================
       # DEPLOY TO RAILWAY (FIXED WITH ENVIRONMENT ID)
@@ -97,43 +79,7 @@ jobs:
             }'
 
       # =====================================================
-      # DEPLOY SUCCESS EMAIL
       # =====================================================
-      - name: 📧 Deployment Success Email
-        if: success()
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 587
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
-          subject: "🚀 Deployment Success | Backend ML Events Service"
-          html_body: |
-            <h2>🚀 Backend ML Events Service is LIVE</h2>
-            <p><b>Live URL:</b> <a href="${{ env.LIVE_URL }}">${{ env.LIVE_URL }}</a></p>
-            <p><b>Docker Image:</b> ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}</p>
-            <p><b>UTC:</b> ${{ env.BUILD_TIME_UTC }}</p>
-            <p><b>IST:</b> ${{ env.BUILD_TIME_IST }}</p>
-          to: ${{ secrets.MAIL_TO }}
-          cc: ${{ secrets.MAIL_CC }}
-          from: ${{ secrets.MAIL_USERNAME }}
 
       # =====================================================
-      # FAILURE EMAIL
       # =====================================================
-      - name: ❌ CI/CD Failure Email
-        if: failure()
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 587
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
-          subject: "❌ CI/CD Failed | Backend ML Events Service"
-          html_body: |
-            <h2 style="color:red;">❌ Pipeline Failed</h2>
-            <p><b>UTC:</b> ${{ env.BUILD_TIME_UTC }}</p>
-            <p><b>IST:</b> ${{ env.BUILD_TIME_IST }}</p>
-          to: ${{ secrets.MAIL_TO }}
-          cc: ${{ secrets.MAIL_CC }}
-          from: ${{ secrets.MAIL_USERNAME }}

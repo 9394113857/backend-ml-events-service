@@ -20,18 +20,13 @@ on:
       - "v*"
 
 
-
   pull_request:
-
 
 
   workflow_dispatch:
 
 
-
-
 jobs:
-
 
 
   # ===================================================
@@ -41,14 +36,10 @@ jobs:
   build-and-test:
 
 
-
     name: 🧪 Build & Test - ${{ github.ref_name }}
 
 
-
     runs-on: ubuntu-latest
-
-
 
 
     outputs:
@@ -58,13 +49,7 @@ jobs:
       image: ${{ steps.metadata.outputs.image }}
 
 
-
-
-
-
     steps:
-
-
 
 
       # ===================================================
@@ -84,9 +69,6 @@ jobs:
           fetch-tags: true
 
 
-
-
-
       # ===================================================
       # 🐍 PYTHON SETUP
       # ===================================================
@@ -100,10 +82,6 @@ jobs:
         with:
 
           python-version: "3.11"
-
-
-
-
 
 
       # ===================================================
@@ -130,11 +108,6 @@ jobs:
           pip install sentry-sdk[flask]
 
 
-
-
-
-
-
       # ===================================================
       # 🧪 RUN TESTS
       # ===================================================
@@ -154,15 +127,10 @@ jobs:
           FLASK_ENV: testing
 
 
-
         run: |
 
 
           PYTHONPATH=. pytest -v
-
-
-
-
 
 
       # ===================================================
@@ -175,13 +143,10 @@ jobs:
         id: metadata
 
 
-
         run: |
 
 
           echo "COMMIT=${GITHUB_SHA}" >> $GITHUB_ENV
-
-
 
 
           if [[ "${GITHUB_REF}" == refs/tags/* ]]
@@ -190,9 +155,7 @@ jobs:
           then
 
 
-
             VERSION=${GITHUB_REF#refs/tags/}
-
 
 
             echo "VERSION=${VERSION}" >> $GITHUB_ENV
@@ -201,38 +164,25 @@ jobs:
             echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
 
-
             echo "IMAGE=pythoncodelife/backend-ml-events-service:${VERSION}" >> $GITHUB_ENV
 
 
             echo "image=pythoncodelife/backend-ml-events-service:${VERSION}" >> $GITHUB_OUTPUT
 
 
-
-
           else
-
-
 
 
             echo "VERSION=${GITHUB_REF_NAME}" >> $GITHUB_ENV
 
 
-
             echo "version=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
-
 
 
             echo "image=N/A" >> $GITHUB_OUTPUT
 
 
-
-
           fi
-
-
-
-
 
 
           if [[ "${GITHUB_REF}" == refs/tags/* ]]
@@ -250,254 +200,21 @@ jobs:
             echo "BRANCH=${GITHUB_REF_NAME}" >> $GITHUB_ENV
 
 
-
           fi
-
-
-
 
 
           echo "BUILD_TIME_UTC=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> $GITHUB_ENV
 
 
-
           echo "BUILD_TIME_IST=$(TZ='Asia/Kolkata' date +'%Y-%m-%d %H:%M:%S IST')" >> $GITHUB_ENV
 
 
-
-
-
+      # ===================================================
+      # ===================================================
 
 
       # ===================================================
-      # 📧 CI SUCCESS EMAIL
       # ===================================================
-
-      - name: Send CI Success Email
-
-
-        if: success()
-
-
-
-        uses: dawidd6/action-send-mail@v3
-
-
-
-
-        with:
-
-
-
-          server_address: smtp.gmail.com
-
-
-          server_port: 465
-
-
-          secure: true
-
-
-
-          username: ${{ secrets.MAIL_USERNAME }}
-
-
-          password: ${{ secrets.MAIL_PASSWORD }}
-
-
-
-
-
-
-          subject: "✅ CI SUCCESS | Backend ML Events Service"
-
-
-
-
-
-
-          to: ${{ secrets.MAIL_TO }}
-
-
-
-          cc: ${{ secrets.MAIL_CC }}
-
-
-
-
-
-
-          from: GitHub Actions CI/CD
-
-
-
-
-
-
-          body: |
-
-
-
-            ✅ CI SUCCESS
-
-
-
-            =================================================
-
-
-
-            Repository:
-
-            ${{ github.repository }}
-
-
-
-            Version:
-
-            ${{ env.VERSION }}
-
-
-
-            Commit:
-
-            ${{ env.COMMIT }}
-
-
-
-            Branch:
-
-            ${{ env.BRANCH }}
-
-
-
-            Build UTC:
-
-            ${{ env.BUILD_TIME_UTC }}
-
-
-
-            Build IST:
-
-            ${{ env.BUILD_TIME_IST }}
-
-
-
-
-
-
-      # ===================================================
-      # ❌ CI FAILURE EMAIL
-      # ===================================================
-
-      - name: Send CI Failure Email
-
-
-        if: failure()
-
-
-
-
-        uses: dawidd6/action-send-mail@v3
-
-
-
-
-
-        with:
-
-
-
-
-          server_address: smtp.gmail.com
-
-
-
-          server_port: 465
-
-
-
-          secure: true
-
-
-
-
-
-          username: ${{ secrets.MAIL_USERNAME }}
-
-
-
-          password: ${{ secrets.MAIL_PASSWORD }}
-
-
-
-
-
-
-          subject: "❌ CI FAILED | Backend ML Events Service"
-
-
-
-
-
-
-          to: ${{ secrets.MAIL_TO }}
-
-
-
-          cc: ${{ secrets.MAIL_CC }}
-
-
-
-
-
-
-          from: GitHub Actions CI/CD
-
-
-
-
-
-
-          body: |
-
-
-
-            ❌ CI FAILED
-
-
-
-            =================================================
-
-
-
-            Repository:
-
-            ${{ github.repository }}
-
-
-
-            Commit:
-
-            ${{ github.sha }}
-
-
-
-            Branch:
-
-            ${{ github.ref_name }}
-
-
-
-            Trigger:
-
-            ${{ github.event_name }}
-
-
-
-
-
-
-
 
 
   # ===================================================
@@ -507,9 +224,7 @@ jobs:
   docker-release:
 
 
-
     name: 🐳 Docker Release
-
 
 
     needs:
@@ -518,24 +233,13 @@ jobs:
       - build-and-test
 
 
-
-
-
     if: startsWith(github.ref, 'refs/tags/')
-
-
-
 
 
     runs-on: ubuntu-latest
 
 
-
-
-
     steps:
-
-
 
 
       # ===================================================
@@ -546,10 +250,6 @@ jobs:
 
 
         uses: actions/checkout@v4
-
-
-
-
 
 
       # ===================================================
@@ -572,13 +272,10 @@ jobs:
       - name: Generate Build Info
 
 
-
         run: |
 
 
-
           cat > build_info.json << EOF
-
 
 
           {
@@ -596,23 +293,13 @@ jobs:
           }
 
 
-
           EOF
-
-
-
-
 
 
           echo "===== BUILD INFO ====="
 
 
-
           cat build_info.json
-
-
-
-
 
 
       # ===================================================
@@ -625,15 +312,9 @@ jobs:
         run: |
 
 
-
           docker build \
 
           -t ${{ needs.build-and-test.outputs.image }} .
-
-
-
-
-
 
 
       # ===================================================
@@ -646,15 +327,9 @@ jobs:
         run: |
 
 
-
           docker push \
 
           ${{ needs.build-and-test.outputs.image }}
-
-
-
-
-
 
 
       # ===================================================
@@ -667,15 +342,11 @@ jobs:
         run: |
 
 
-
           docker tag \
 
           ${{ needs.build-and-test.outputs.image }} \
 
           pythoncodelife/backend-ml-events-service:latest
-
-
-
 
 
           docker push \
